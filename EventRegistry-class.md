@@ -53,7 +53,7 @@ Example:
 ```typescript
 er.suggestConcepts("obama", { lang: "eng", conceptLang: ["deu", "eng"], sources: "person"});
 ```
-```typescript
+```console
 [
     {
         "id": "18952",
@@ -109,7 +109,7 @@ er.getConceptUri("obama", lang = "eng", sources = "person");
 
 `EventRegistry.getCategoryUri` returns the URI of the category that matches the `categoryLabel`.
 
-```python
+```typescript
 EventRegistry.getCategoryUri(categoryLabel)
 ```
 
@@ -117,13 +117,11 @@ EventRegistry.getCategoryUri(categoryLabel)
 
 `EventRegistry.getNewsSourceUri` returns the URI of the news source that matches the `sourceName`.
 
-```python
+```typescript
 EventRegistry.getNewsSourceUri(sourceName)
 ```
 
 ## Utility methods
-
-`EventRegistry.format(obj)` will generate a string with pretty formating of the python object (dict or list). Useful for printing.
 
 `EventRegistry.getRecentStats()` will return statistics about the data imported in the Event Registry.
 
