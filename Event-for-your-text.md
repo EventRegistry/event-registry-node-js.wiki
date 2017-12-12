@@ -10,7 +10,7 @@ q.compute("Croatian leaders put the army on alert after chaos erupted on the bor
 
 By calling the `compute` method and passing it the text you can find the most similar current events. The promise will resolve with results in the following form:
 
-```json
+```javascript
 [
     {
         "cosSim": 0.07660648086468567,
