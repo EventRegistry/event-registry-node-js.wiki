@@ -119,17 +119,14 @@ er.getConceptUri("Apple")).then((appleUri) => {
         conceptUri: appleUri,  // find articles mentioning the company Apple
     });
     const articleInfo = new ArticleInfoFlags({concepts: true, categories: true, image: true});
-    const requestArticlesInfo = 
-    q.setRequestedResult()
+    const returnInfo = new ReturnInfo({articleInfo: articleInfo});
+    const requestArticlesInfo = new RequestArticlesInfo({page: 1, count: 30, returnInfo: returnInfo});
+    q.setRequestedResult(requestArticlesInfo);
+    return er.execQuery(q);
 });
-
-# return the list of top 30 articles, including the concepts, categories and article image
-q.setRequestedResult(RequestArticlesInfo(page = 1, count = 30,
-    returnInfo = ReturnInfo(articleInfo = ArticleInfoFlags(concepts = True, categories = True, image = True))))
-res = er.execQuery(q)
 ```
 
-The returned information about articles in `ret` follows the [Article data model](Data-models#article-data-model).
+The returned information about articles follows the [Article data model](Data-models#article-data-model).
 
 **Constructor**
 
@@ -141,7 +138,7 @@ The `QueryArticles` class can also be initialized in two other ways:
 
 `QueryArticles.initWithEventUriList()` is a static method that can be used to specify the set of article URIs that you want to use as the result. In this case, no query conditions are used and this set is used as the resulting set. All the return information about the articles will be based on this set of articles.
 
-`QueryArticles.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `ComplexArticleQuery` class. Alternatively, you can also call the method with a python dict or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-python/blob/master/eventregistry/examples/QueryArticlesExamples.py)).
+`QueryArticles.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `QueryArticles` class and an instance of `ComplexArticleQuery` class. Alternatively, you can also call the method with an ojbect or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-python/blob/master/eventregistry/examples/QueryArticlesExamples.py)).
 
 ### Returned information
 
@@ -151,11 +148,14 @@ The information to be returned about the matching articles is set by calling the
 
 **RequestArticlesInfo**
 
-```python
-RequestArticlesInfo(page = 1,
+```typescript
+new RequestArticlesInfo({
+        page = 1,
         count = 20,
-        sortBy = "date", sortByAsc = False,
-        returnInfo = ReturnInfo())
+        sortBy = "date", 
+        sortByAsc = false,
+        returnInfo = new ReturnInfo()
+} = {});
 ```
 
 `RequestArticlesInfo` class provides detailed information about the resulting articles.
@@ -198,9 +198,8 @@ RequestArticlesInfo(page = 1,
 
 **RequestArticlesKeywordAggr**
 
-```python
-RequestArticlesKeywordAggr(lang = "eng",
-        articlesSampleSize = 500)
+```typescript
+new RequestArticlesKeywordAggr({ lang = "eng", articlesSampleSize = 500} = {});
 ```
 
 `RequestArticlesKeywordAggr` returns the keywords that summarize the best the resulting articles.
@@ -210,14 +209,16 @@ RequestArticlesKeywordAggr(lang = "eng",
 
 **RequestArticlesConceptGraph**
 
-```python
-RequestArticlesConceptGraph(conceptCount = 25,
+```typescript
+new RequestArticlesConceptGraph({
+        conceptCount = 25,
         linkCount = 50,
         sampleSize = 500,
-        returnInfo = ReturnInfo())
+        returnInfo = new ReturnInfo(),
+} = {});
 ```
 
-`RequestArticlesConceptGraph` returns a graph of concepts. Concepts are connected if they frequently occuring in the same articles.
+`RequestArticlesConceptGraph` returns a graph of concepts. Concepts are connected if they frequently occurring in the same articles.
 * `conceptCount`: number of top concepts (nodes) to return
 * `linkCount`: number of edges in the graph
 * `sampleSize`: on what sample of articles should the graph be computed
@@ -226,26 +227,27 @@ RequestArticlesConceptGraph(conceptCount = 25,
 
 **RequestArticlesConceptMatrix**
 
-```python
-RequestArticlesConceptMatrix(conceptCount = 25,
+```typescript
+new RequestArticlesConceptMatrix({
+        conceptCount = 25,
         measure = "pmi",
         sampleSize = 500,
-        returnInfo = ReturnInfo())
+        returnInfo = new ReturnInfo(),
+} = {});
 ```
 
 `RequestArticlesConceptMatrix` computes a matrix of concepts and their dependencies. For individual concept pairs
 it returns how frequently they co-occur in the resulting articles and how "surprising" this is, based on the frequency of individual concepts.
 * `conceptCount`: the number of concepts on which to compute the matrix
-* `measure`: the measure to be used for computing the "surprise factor". Options: `pmi` (pointwise mutual information), `pairTfIdf` (pair frequence * IDF of individual concepts), `chiSquare`.
+* `measure`: the measure to be used for computing the "surprise factor". Options: `pmi` (point wise mutual information), `pairTfIdf` (pair frequency * IDF of individual concepts), `chiSquare`.
 * `sampleSize`: on what sample of articles should the matrix be computed
 * `returnInfo`: the details about the types of return data to include. See [details](ReturnInfo-class).
 
 
 **RequestArticlesConceptTrends**
 
-```python
-RequestArticlesConceptTrends(conceptCount = 10,
-        returnInfo = ReturnInfo())
+```typescript
+new RequestArticlesConceptTrends({conceptCount = 10, returnInfo = new ReturnInfo()} = {});
 ```
 
 `RequestArticlesConceptTrends` provides a list of most popular concepts in the results and how they daily trend over time
@@ -263,8 +265,7 @@ RequestArticlesConceptTrends(conceptCount = 10,
 For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
 
 ```
-ComplexArticleQuery ::=
-{
+ComplexArticleQuery {
     "$query": CombinedQuery | BaseQuery,
 
     "isDuplicateFilter": null | "keepAll" | "skipDuplicates" | "keepOnlyDuplicates",
@@ -272,20 +273,17 @@ ComplexArticleQuery ::=
     "eventFilter": null | "keepAll" | "skipArticlesWithoutEvent" | "keepOnlyArticlesWithoutEvent"
 }
 
-CombinedQuery ::=
-{
+CombinedQuery {
     "$or": [ CombinedQuery | BaseQuery, ... ],
     "$not": null | CombinedQuery | BaseQuery
 }
 
-CombinedQuery ::=
-{
+CombinedQuery {
     "$and": [ CombinedQuery | BaseQuery, ... ],
     "$not": null | CombinedQuery | BaseQuery
 }
 
-BaseQuery ::=
-{
+BaseQuery {
     "conceptUri": null | string | { "$or": [ string, ... ]} | { "$and": [ string, ... ]},
     "keyword": null | string | { "$or": [ string, ... ]} | { "$and": [ string, ... ]},
     "categoryUri": null | string | { "$or": [ string, ... ]} | { "$and": [ string, ... ]},
@@ -356,34 +354,36 @@ A query that would return the list of politics related articles about Donald Tru
 
 Depending on your preference, you can build such JSONs for these complex queries yourself or you can use the associated classes such as `ComplexArticleQuery()`, `CombinedQuery()` and `BaseQuery()`. Below is an example where we search for articles that are either about Donald Trump or are in the Politics category, but were not published in February 2017 or mention Barack Obama:
 
-```
-er = EventRegistry()
-trumpUri = er.getConceptUri("Trump")
-obamaUri = er.getConceptUri("Obama")
-politicsUri = er.getCategoryUri("politics")
-cq = ComplexArticleQuery(
-    query = CombinedQuery.OR(
-        [
-            BaseQuery(conceptUri = trumpUri),
-            BaseQuery(categoryUri = politicsUri)
+```typescript
+const er = new EventRegistry();
+Promise.all([
+    er.getConceptUri("Trump"),
+    er.getConceptUri("Obama"),
+    er.getCategoryUri("politics")
+]).then(([trumpUri, obamaUri, politicsUri]) => {
+    const cq = new ComplexArticleQuery(
+        CombinedQuery.OR([
+            new BaseQuery({conceptUri: trumpUri}),
+            new BaseQuery({categoryUri: politicsUri}),
         ],
-        exclude = CombinedQuery.OR([
-            BaseQuery(dateStart = "2017-02-01", dateEnd = "2017-02-28"),
-            BaseQuery(conceptUri = obamaUri)])
+        CombinedQuery.OR([
+            new BaseQuery({ dateStart: "2017-02-01", dateEnd: "2017-02-28" }),
+            new BaseQuery({conceptUri: obamaUri})]),
         )
-    )
-q = QueryArticles.initWithComplexQuery(cq)
-q.setRequestedResult(RequestArticlesInfo())
-res = self.er.execQuery(q)
+    );
+    const q = QueryArticles.initWithComplexQuery(new QueryArticles(), cq);
+    q.setRequestedResult(new RequestArticlesInfo());
+    return er.execQuery(q);
+});
 ```
 
 If you've built the JSON query yourself, you can also use like this:
 
-```
-er = EventRegistry()
-q = QueryArticles.initWithComplexQuery("{ '$query': { ... } }")
-q.setRequestedResult(RequestArticlesInfo())
-res = self.er.execQuery(q)
+```typescript
+const er = new EventRegistry();
+q = QueryArticles.initWithComplexQuery(new QueryArticles(), "{ '$query': { ... } }")
+q.setRequestedResult(new RequestArticlesInfo());
+er.execQuery(q);
 ```
 
 In this case you need to make sure you're providing a valid query in the JSON.
