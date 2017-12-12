@@ -10,7 +10,7 @@ The returned information about events follows the [Event data model](Data-models
 Before describing the class, here is a simple full example that prints the list of all events related to Barack Obama, from the latest to the oldest:
 
 ```typescript
-from {EventRegistry, QueryEventsIter} from "eventregistry";
+import {EventRegistry, QueryEventsIter} from "eventregistry";
 const er = new EventRegistry({apiKey: "YOUR_API_KEY"});
 er.getConceptUri("Obama").then((conceptUri) => {
     const q = new QueryEventsIter(er, { conceptUri: conceptUri, sortBy: "date"});
@@ -144,7 +144,7 @@ The `QueryEvents` class can also be initialized in two other ways:
 
 `QueryEvents.initWithEventUriList()` is a static method that can be used to specify the set of event URIs that you want to use as the result. In this case, no query conditions are used and this set is used as the resulting set. All the return information about the events will be based on this set of events.
 
-`QueryEvents.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `ComplexEventQuery` class. Alternatively, you can also call the method with a python dict or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-python/blob/master/eventregistry/examples/QueryEventsExamples.py)).
+`QueryEvents.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `QueryEvents` class and an instance of `ComplexEventQuery` class. Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-node-js/blob/master/eventregistry/examples/queryEventsExamples.ts)).
 
 ### Returned information
 
@@ -154,11 +154,14 @@ The information to be returned by the matching events is determined by calling t
 
 **RequestEventsInfo**
 
-```python
-RequestEventsInfo(page = 1,
+```typescript
+new RequestEventsInfo({
+        page = 1,
         count = 20,
-        sortBy = "date", sortByAsc = False,
-        returnInfo = ReturnInfo())
+        sortBy = "date",
+        sortByAsc = false,
+        returnInfo = new ReturnInfo(),
+} = {});
 ```
 
 `RequestEventsInfo` class provides detailed information about the resulting events.
@@ -196,11 +199,13 @@ RequestEventsInfo(page = 1,
 
 **RequestEventsConceptGraph**
 
-```python
-RequestEventsConceptGraph(conceptCount = 25,
+```typescript
+new RequestEventsConceptGraph({
+        conceptCount = 25,
         linkCount = 50,
         eventsSampleSize = 500,
-        returnInfo = ReturnInfo())
+        returnInfo = new ReturnInfo(),
+} = {});
 ```
 
 `RequestEventsConceptGraph` returns a graph of concepts. Concepts are connected if they are frequently occuring in the same events.
@@ -212,11 +217,13 @@ RequestEventsConceptGraph(conceptCount = 25,
 
 **RequestEventsConceptMatrix**
 
-```python
-RequestEventsConceptMatrix(conceptCount = 25,
+```typescript
+new RequestEventsConceptMatrix({
+        conceptCount = 25,
         measure = "pmi",
         eventsSampleSize = 500,
-        returnInfo = ReturnInfo())
+        returnInfo = new ReturnInfo(),
+} = {});
 ```
 
 `RequestEventsConceptGraph` computes a matrix of concepts and their dependencies. For individual concept pairs it returns how frequently they co-occur in the resulting events and how *surprising* this is, based on the frequency of individual concepts.
@@ -227,9 +234,8 @@ RequestEventsConceptMatrix(conceptCount = 25,
 
 **RequestEventsConceptTrends**
 
-```python
-RequestEventsConceptTrends(conceptCount = 10,
-        returnInfo = ReturnInfo())
+```typescript
+new RequestEventsConceptTrends({conceptCount = 10, returnInfo = ReturnInfo()} = {});
 ```
 
 `RequestEventsConceptTrends` provides a list of most popular concepts in the results and how they daily trend over time.
@@ -238,9 +244,8 @@ RequestEventsConceptTrends(conceptCount = 10,
 
 **RequestEventsSourceAggr**
 
-```python
-RequestEventsSourceAggr(sourceCount = 30,
-        returnInfo = ReturnInfo())
+```typescript
+new RequestEventsSourceAggr({sourceCount = 30, returnInfo = ReturnInfo()} = {});
 ```
 
 `RequestEventsSourceAggr` provides a list of top news sources that have written the most articles in the resulting events.
@@ -255,10 +260,8 @@ RequestEventsSourceAggr(sourceCount = 30,
 
 **RequestEventsEventClusters**
 
-```python
-RequestEventsEventClusters(keywordCount = 30,
-        maxEventsToCluster = 10000,
-        returnInfo = ReturnInfo())
+```typescript
+new RequestEventsEventClusters({keywordCount = 30, maxEventsToCluster = 10000, returnInfo = new ReturnInfo()} = {});
 ```
 
 `RequestEventsEventClusters` clusters the resulting events based on the event concepts. The resulting events are clustered repeatedly using 2-means clustering in order to provide a hierarchical view of the events split into smaller parts.
@@ -275,24 +278,19 @@ RequestEventsEventClusters(keywordCount = 30,
 For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
 
 ```
-ComplexEventQuery ::=
+ComplexEventQuery
 {
     "$query": CombinedQuery | BaseQuery,
 }
 
-CombinedQuery ::=
+CombinedQuery
 {
     "$or": [ CombinedQuery | BaseQuery, ... ],
-    "$not": null | CombinedQuery | BaseQuery
-}
-
-CombinedQuery ::=
-{
     "$and": [ CombinedQuery | BaseQuery, ... ],
     "$not": null | CombinedQuery | BaseQuery
 }
 
-BaseQuery ::=
+BaseQuery
 {
     "conceptUri": null | string | { "$or": [ string, ... ]} | { "$and": [ string, ... ]},
     "keyword": null | string | { "$or": [ string, ... ]} | { "$and": [ string, ... ]},
@@ -313,8 +311,7 @@ BaseQuery ::=
 
     "minArticlesInEvent": null | int,
     "maxArticlesInEvent": null | int,
-
-"$not": null | CombinedQuery | BaseQuery
+    "$not": null | CombinedQuery | BaseQuery
 }
 ```
 
@@ -353,33 +350,34 @@ A query that finds events that happened in London or Berlin and were not reporte
 
 Depending on your preference, you can build such JSONs for these complex queries yourself or you can use the associated classes such as `ComplexEventQuery()`, `CombinedQuery()` and `BaseQuery()`. Below is an example where we search for events that are either about Donald Trump or are in the Politics category, but did not occur in February 2017 or mention Barack Obama:
 
-```
-er = EventRegistry()
-trumpUri = er.getConceptUri("Trump")
-obamaUri = er.getConceptUri("Obama")
-politicsUri = er.getCategoryUri("politics")
-cq = ComplexEventQuery(
-    CombinedQuery.OR(
-        [
-            BaseQuery(conceptUri = trumpUri),
-            BaseQuery(categoryUri = politicsUri)
-        ],
-        exclude = CombinedQuery.OR([
-            BaseQuery(dateStart = "2017-02-01", dateEnd = "2017-02-28"),
-            BaseQuery(conceptUri = obamaUri)])
-    ))
-q = QueryEvents.initWithComplexQuery(cq)
-q.setRequestedResult(RequestEventsInfo())
-res = self.er.execQuery(q)
+```typescript
+const er = new EventRegistry();
+Promise.all([
+    er.getConceptUri("Trump"), 
+    er.getConceptUri("Obama"), 
+    er.getCategoryUri("politics")
+]).then(([trumpUri, obamaUri, politicsUri]) => {
+    const cq = new ComplexEventQuery(CombinedQuery.OR([
+        new BaseQuery({conceptUri: trumpUri}),
+        new BaseQuery({categoryUri: politicsUri}),
+    ], CombinedQuery.OR([
+        new BaseQuery({dateStart: "2017-02-04", dateEnd: "2017-02-04"}),
+        new BaseQuery({conceptUri: obamaUri}),
+    ])));
+    const q = QueryEvents.initWithComplexQuery(new QueryEvents(), cq);
+    q.setRequestedResult(new requestEventsInfo());
+    const res = er.execQuery(q);
+});
+
 ```
 
 If you've built the JSON query yourself, you can also use like this:
 
 ```
-er = EventRegistry()
-q = QueryEvents.initWithComplexQuery("{ '$query': { ... } }")
-q.setRequestedResult(RequestEventsInfo())
-res = self.er.execQuery(q)
+const er = new EventRegistry();
+const q = QueryEvents.initWithComplexQuery(new QueryEvents(), "{ '$query': { ... } }");
+q.setRequestedResult(new requestEventsInfo());
+const res = er.execQuery(q);
 ```
 
 In this case you need to make sure you're providing a valid query in the JSON.
