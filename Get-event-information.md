@@ -19,11 +19,11 @@ iter.execQuery((items) => {
 });
 ```
 The `QueryEventArticlesIter` accepts the following arguments:
-* `er`: instance of EventRegistry class that should be used to obtain the necessary data.
+* `er`: an instance of EventRegistry class that should be used to obtain the necessary data.
 * `eventUri`: an URI of a single event.
 * Additional optional arguments that are passed as the third in line go as follows:
     * `lang`: array or a single language in which to return the list of matching articles. By default, the list of 5 languages is used (`["eng", "deu", "zho", "slv", "spa"]`).
-    * `sortBy`: order in which event articles are sorted. Options: `id` (internal id), `date` (published date), `cosSim` (closeness to event centroid), `sourceImportance` (importance of the news source), `socialScore` (total shares in social media).
+    * `sortBy`: the order in which event articles are sorted. Options: `id` (internal id), `date` (published date), `cosSim` (closeness to event centroid), `sourceImportance` (importance of the news source), `socialScore` (total shares in social media).
     * `sortByAsc`: should the results be sorted in ascending order (`True`) or descending (`False`).
     * `returnInfo`: what details should be included in the returned information. See [details](ReturnInfo-class).
     * `articleBatchSize`: number of articles to download at once (we are not downloading article by article) (at most 200).
@@ -36,7 +36,7 @@ execQuery(callback, doneCallback)
 The `execQuery` accepts 2 arguments:
 * `callback`: Anonymous function that is called with two arguments 
     * `items`: First argument is a batch of items
-* `doneCallback`: anonymous function that is called when the iteration is complete.
+* `doneCallback`: an anonymous function that is called when the iteration is complete.
 
 
 ## QueryEvent
