@@ -101,7 +101,7 @@ When two or more parameters are specified in the constructor, the results will b
 
 The `QueryEventsIter` class can also be initialized in the following way:
 
-`QueryEventsIter.initWithComplexQuery()` is a static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `QueryEvents` class and an instance of `ComplexEventQuery` class . Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-node-js/blob/master/eventregistry/examples/QueryEventsExamples.ts)).
+`QueryEventsIter.initWithComplexQuery()` is a static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `EventRegistry` class and an instance of `ComplexEventQuery` class. Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-node-js/blob/master/eventregistry/examples/QueryEventsExamples.ts)).
 
 **Methods**
 
@@ -144,7 +144,7 @@ The `QueryEvents` class can also be initialized in two other ways:
 
 `QueryEvents.initWithEventUriList()` is a static method that can be used to specify the set of event URIs that you want to use as the result. In this case, no query conditions are used and this set is used as the resulting set. All the return information about the events will be based on this set of events.
 
-`QueryEvents.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `QueryEvents` class and an instance of `ComplexEventQuery` class. Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-node-js/blob/master/eventregistry/examples/queryEventsExamples.ts)).
+`QueryEvents.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `ComplexEventQuery` class. Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-node-js/blob/master/eventregistry/examples/queryEventsExamples.ts)).
 
 ### Returned information
 
@@ -275,7 +275,7 @@ new RequestEventsEventClusters({keywordCount = 30, maxEventsToCluster = 10000, r
 
 ## Advanced query language
 
-For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
+For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes, we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
 
 ```
 ComplexEventQuery
@@ -364,7 +364,7 @@ Promise.all([
         new BaseQuery({dateStart: "2017-02-04", dateEnd: "2017-02-04"}),
         new BaseQuery({conceptUri: obamaUri}),
     ])));
-    const q = QueryEvents.initWithComplexQuery(new QueryEvents(), cq);
+    const q = QueryEvents.initWithComplexQuery(cq);
     q.setRequestedResult(new requestEventsInfo());
     const res = er.execQuery(q);
 });
@@ -375,11 +375,11 @@ If you've built the JSON query yourself, you can also use like this:
 
 ```
 const er = new EventRegistry();
-const q = QueryEvents.initWithComplexQuery(new QueryEvents(), "{ '$query': { ... } }");
+const q = QueryEvents.initWithComplexQuery("{ '$query': { ... } }");
 q.setRequestedResult(new requestEventsInfo());
 const res = er.execQuery(q);
 ```
 
-In this case you need to make sure you're providing a valid query in the JSON.
+In this case, you need to make sure you're providing a valid query in the JSON.
 
 If you would like to simply iterate through the results that match the query you can of course also use `QueryEventsIter.initWithComplexQuery()` instead of `QueryEvents.initWithComplexQuery()`.
