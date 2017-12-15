@@ -1,6 +1,6 @@
-In order to search for articles in Event Registry we provide two classes - `QueryArticles` and `QueryArticlesIter`. Both classes can be used to find articles using a set of various types of search conditions.
+In order to search for articles in Event Registry, we provide two classes - `QueryArticles` and `QueryArticlesIter`. Both classes can be used to find articles using a set of various types of search conditions.
 
-The class `QueryArticlesIter` is meant to obtain an iterator, that makes it easy to iterate over all articles that match the search conditions. Alternatively, the `QueryArticles` class can be used to obtain a broader range of information about the matching articles in various forms. In case of `QueryArticles`, the results can be not only the list of articles, but also a time distribution when articles were published, distribution of top news sources that wrote the matching articles, top concepts mentioned in the articles, etc.
+The class `QueryArticlesIter` is meant to obtain an iterator, that makes it easy to iterate over all articles that match the search conditions. Alternatively, the `QueryArticles` class can be used to obtain a broader range of information about the matching articles in various forms. In case of `QueryArticles`, the results can be not only the list of articles but also a time distribution when articles were published, distribution of top news sources that wrote the matching articles, top concepts mentioned in the articles, etc.
 
 The returned information about articles follows the [Article data model](Data-models#article-data-model).
 
@@ -25,7 +25,7 @@ er.getConceptUri("George Clooney").then((conceptUri) => {
 
 **Constructor**
 
-`QueryArticlesIter` is a derived class from `QueryArticles`. It's constructor can accept the following arguments:
+`QueryArticlesIter` is a derived class from `QueryArticles`. Its constructor can accept the following arguments:
 
 ```typescript
 new QueryArticlesIter(er, {
@@ -75,10 +75,10 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `sourceUri`: find articles that were written by a news source sourceUri. If multiple sources should be considered use `QueryItems.OR()` to provide the list of sources. Source URI for a given (partial) news source name can be obtained using `EventRegistry.getNewsSourceUri()`.
 * `sourceLocationUri`: find articles that were written by news sources located in the given geographic location. If multiple source locations are provided, then put them into a list inside `QueryItems.OR()`. Location URI can either be a city or a country. Location URI for a given (partial) name can be obtained using `EventRegistry.getLocationUri()`.
 * `sourceGroupUri`: find events that were written by news sources that are assigned to the specified source group(s). If multiple source groups are provided, then put them into a list inside `QueryItems.OR()`. Source group URI for a given name can be obtained using `EventRegistry.getSourceGroupUri()`.
-* `locationUri`: find articles that describe an event that occured at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
+* `locationUri`: find articles that describe an event that occurred at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
 * `lang`: find articles that are written in the specified language.  If more than one language is specified, resulting articles has to be written in *any* of the languages.
 * `dateStart`: find articles that were written on or after dateStart. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
-* `dateEnd`: find articles that occured before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
+* `dateEnd`: find articles that occurred before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
 * `dateMentionStart`: find articles that explicitly mention a date that is equal or greater than `dateMentionStart`.
 * `dateMentionEnd`: find articles that explicitly mention a date that is lower or equal to `dateMentionEnd`.
 * `ignoreKeywords`: ignore articles that mention the provided keywords. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
@@ -87,7 +87,7 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `ignoreSourceUri`: ignore articles which have been written by the specified list of news sources. Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceLocationUri`: ignore articles which have been written by news sources located at the specified geographic location(s). Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceGroupUri`: ignore articles which have been written by the news sources assigned to the specified source groups. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLocationUri`: ignore articles that occured in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreLocationUri`: ignore articles that occurred in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
 * `ignoreLang`: ignore articles that are written in *any* of the provided languages
 * `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
 * `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
@@ -138,7 +138,7 @@ The `QueryArticles` class can also be initialized in two other ways:
 
 `QueryArticles.initWithEventUriList()` is a static method that can be used to specify the set of article URIs that you want to use as the result. In this case, no query conditions are used and this set is used as the resulting set. All the return information about the articles will be based on this set of articles.
 
-`QueryArticles.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `QueryArticles` class and an instance of `ComplexArticleQuery` class. Alternatively, you can also call the method with an ojbect or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-python/blob/master/eventregistry/examples/QueryArticlesExamples.py)).
+`QueryArticles.initWithComplexQuery()` is another static method that can be used to create a complex query based on the [advanced query language](#advanced-query-language). You can call the method by providing an instance of `ComplexArticleQuery` class. Alternatively, you can also call the method with an object or a string containing the JSON object matching the language (see the [examples](https://github.com/EventRegistry/event-registry-python/blob/master/eventregistry/examples/QueryArticlesExamples.py)).
 
 ### Returned information
 
@@ -178,7 +178,7 @@ new RequestArticlesInfo({
 
 **RequestArticlesTimeAggr**
 
-`RequestArticlesTimeAggr` returns information how the distribution of the resulting articles per time.
+`RequestArticlesTimeAggr` return information how the distribution of the resulting articles per time.
 
 
 **RequestArticlesConceptAggr**
@@ -218,7 +218,7 @@ new RequestArticlesConceptGraph({
 } = {});
 ```
 
-`RequestArticlesConceptGraph` returns a graph of concepts. Concepts are connected if they frequently occurring in the same articles.
+`RequestArticlesConceptGraph` returns a graph of concepts. Concepts are connected if they frequently occur in the same articles.
 * `conceptCount`: number of top concepts (nodes) to return
 * `linkCount`: number of edges in the graph
 * `sampleSize`: on what sample of articles should the graph be computed
@@ -236,10 +236,9 @@ new RequestArticlesConceptMatrix({
 } = {});
 ```
 
-`RequestArticlesConceptMatrix` computes a matrix of concepts and their dependencies. For individual concept pairs
-it returns how frequently they co-occur in the resulting articles and how "surprising" this is, based on the frequency of individual concepts.
+`RequestArticlesConceptMatrix` computes a matrix of concepts and their dependencies. For individual concept pairs, it returns how frequently they co-occur in the resulting articles and how "surprising" this is, based on the frequency of individual concepts.
 * `conceptCount`: the number of concepts on which to compute the matrix
-* `measure`: the measure to be used for computing the "surprise factor". Options: `pmi` (point wise mutual information), `pairTfIdf` (pair frequency * IDF of individual concepts), `chiSquare`.
+* `measure`: the measure to be used for computing the "surprise factor". Options: `pmi` (pointwise mutual information), `pairTfIdf` (pair frequency * IDF of individual concepts), `chiSquare`.
 * `sampleSize`: on what sample of articles should the matrix be computed
 * `returnInfo`: the details about the types of return data to include. See [details](ReturnInfo-class).
 
@@ -262,7 +261,7 @@ new RequestArticlesConceptTrends({conceptCount = 10, returnInfo = new ReturnInfo
 
 ## Advanced query language
 
-For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
+For many users, simply providing a list of concepts, keywords, sources etc. is not sufficient and a more complex way of specifying a query is required. For such purposes, we provide a query language where conditions can be specified in particular JSON object, that resembles the query language used by the MongoDB. The grammar for the language is as follows:
 
 ```
 ComplexArticleQuery {
@@ -352,7 +351,7 @@ A query that would return the list of politics related articles about Donald Tru
 }
 ```
 
-Depending on your preference, you can build such JSONs for these complex queries yourself or you can use the associated classes such as `ComplexArticleQuery()`, `CombinedQuery()` and `BaseQuery()`. Below is an example where we search for articles that are either about Donald Trump or are in the Politics category, but were not published in February 2017 or mention Barack Obama:
+Depending on your preference, you can build such JSONs for these complex queries yourself or you can use the associated classes such as `ComplexArticleQuery()`, `CombinedQuery()` and `BaseQuery()`. Below is an example where we search for articles that are either about Donald Trump or are in the Politics category but were not published in February 2017 or mention Barack Obama:
 
 ```typescript
 const er = new EventRegistry();
@@ -371,7 +370,7 @@ Promise.all([
             new BaseQuery({conceptUri: obamaUri})]),
         )
     );
-    const q = QueryArticles.initWithComplexQuery(new QueryArticles(), cq);
+    const q = QueryArticles.initWithComplexQuery(cq);
     q.setRequestedResult(new RequestArticlesInfo());
     return er.execQuery(q);
 });
@@ -381,7 +380,7 @@ If you've built the JSON query yourself, you can also use like this:
 
 ```typescript
 const er = new EventRegistry();
-q = QueryArticles.initWithComplexQuery(new QueryArticles(), "{ '$query': { ... } }")
+q = QueryArticles.initWithComplexQuery("{ '$query': { ... } }")
 q.setRequestedResult(new RequestArticlesInfo());
 er.execQuery(q);
 ```
