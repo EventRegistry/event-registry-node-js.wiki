@@ -33,7 +33,7 @@ execQuery(callback, doneCallback)
 ```
 The `execQuery` accepts 2 arguments:
 * `callback`: Anonymous function that is called with two arguments 
-    * `items`: First argument is a batch of items
+    * `item`: First argument is a single item
 * `doneCallback`: an anonymous function that is called when the iteration is complete.
 
 
