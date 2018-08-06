@@ -15,10 +15,8 @@ import {EventRegistry, QueryArticlesIter} from "eventregistry";
 const er = new EventRegistry({apiKey: "YOUR_API_KEY");
 er.getConceptUri("George Clooney").then((conceptUri) => {
     const q = new QueryArticlesIter({conceptUri: conceptUri);
-    q.execQuery((articles) => {
-         for(const article of articles) {
-             console.info(article);
-         } 
+    q.execQuery((article) => {
+        console.info(article);
     });
 });
 ```
