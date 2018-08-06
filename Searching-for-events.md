@@ -14,10 +14,8 @@ import {EventRegistry, QueryEventsIter} from "eventregistry";
 const er = new EventRegistry({apiKey: "YOUR_API_KEY"});
 er.getConceptUri("Obama").then((conceptUri) => {
     const q = new QueryEventsIter(er, { conceptUri: conceptUri, sortBy: "date"});
-    q.execQuery((events) => {
-        for(const event of events) {
-            console.info(event);
-        }
+    q.execQuery((event) => {
+        console.info(event);
     });
 });
 ```
