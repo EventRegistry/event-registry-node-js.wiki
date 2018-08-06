@@ -12,10 +12,8 @@ A simple example that will list all English articles about event `eng-2940883` i
 import { EventRegistry } from "eventregistry";
 const er = new EventRegistry({apiKey: "YOUR_API_KEY"});
 const iter = new QueryEventArticlesIter(er, "eng-2940883", {lang: "eng"});
-iter.execQuery((items) => {
-    for(const item of items) {
-        console.info(item);
-    }
+iter.execQuery((item) => {
+   console.info(item);
 });
 ```
 The `QueryEventArticlesIter` accepts the following arguments:
