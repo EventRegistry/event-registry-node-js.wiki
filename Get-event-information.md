@@ -32,8 +32,7 @@ The `QueryEventArticlesIter` accepts the following arguments:
 execQuery(callback, doneCallback)
 ```
 The `execQuery` accepts 2 arguments:
-* `callback`: Anonymous function that is called with two arguments 
-    * `item`: First argument is a single item
+* `callback`: Anonymous function that is called with a single argument, which is the current item in the iteration.
 * `doneCallback`: an anonymous function that is called when the iteration is complete.
 
 
