@@ -196,6 +196,7 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `dataType`: what data types should we search? "news" (news content, default), "pr" (press releases), or "blog".
     If you want to use multiple data types, put them in an array (e.g. ["news", "pr"]).
 * `requestedResult`: the information that should be returned as the result of the query. If `None` then by default we set `RequestEventsInfo()`.
+
 **Example of usage**
 
 Let's look at an example of it's usage:
@@ -256,12 +257,6 @@ new RequestArticlesInfo({
 **RequestArticlesUriList**
 
 `RequestArticlesUriList` returns a simple list of article URIs that match criteria. Useful if you wish to obtain the full list in a single query.
-
-
-**RequestArticlesIdList**
-
-`RequestArticlesIdList` returns a simple list of article IDs that match criteria. Useful if you wish to obtain the full list in a single query.
-
 
 **RequestArticlesTimeAggr**
 
