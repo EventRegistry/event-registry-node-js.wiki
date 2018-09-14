@@ -3,6 +3,7 @@ In order to search for events in Event Registry we provide two classes - `QueryE
 The class `QueryEventsIter` is meant to obtain an iterator, that makes it easy to iterate over all events that match the search conditions. Alternatively, the `QueryEvents` class can be used to obtain a broader range of information about the matching events in various forms. In case of `QueryEvents`, the returned results can also be a timeline distribution of the matching events over time, distribution of matching events into predefined categories, list of top concepts in the matching events, etc.
 
 The returned information about events follows the [Event data model](Data-models#event-data-model).
+
 ## QueryEventsIter
 
 **Example of usage**
@@ -27,9 +28,8 @@ er.getConceptUri("Obama").then((conceptUri) => {
 ```typescript
 new QueryEventsIter(er, {
         sortBy = "rel",
-        sortByAsc = False,
-        returnInfo = ReturnInfo(),
-        eventBatchSize = 50,
+        sortByAsc = false,
+        returnInfo = new ReturnInfo(),
         maxItems = -1
         keywords = undefined,
         conceptUri = undefined,
@@ -37,12 +37,13 @@ new QueryEventsIter(er, {
         sourceUri = undefined,
         sourceLocationUri = undefined,
         sourceGroupUri = undefined,
+        authorUri = undefined,
         locationUri = undefined,
         lang = undefined,
         dateStart = undefined,
         dateEnd = undefined,
-        minArticlesInEvent = 0,
-        maxArticlesInEvent = Number.MAX_SAFE_INTEGER,
+        minArticlesInEvent = undefined,
+        maxArticlesInEvent = undefined,
         dateMentionStart = undefined,
         dateMentionEnd = undefined,
         ignoreKeywords = undefined,
@@ -51,11 +52,11 @@ new QueryEventsIter(er, {
         ignoreSourceUri = undefined,
         ignoreSourceLocationUri = undefined,
         ignoreSourceGroupUri = undefined,
+        ignoreAuthorUri = undefined,
         ignoreLocationUri = undefined,
         ignoreLang = undefined,
         keywordsLoc = "body"
         ignoreKeywordsLoc = "body",
-        requestedResult = new RequestEventsInfo(),
 })
 ```
 
@@ -65,7 +66,6 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `sortBy`: sets the order in which the resulting events are sorted, before returning. Options: `date` (by event date), `rel` (relevance to the query), `size` (number of articles), `socialScore` (amount of shares in social media).
 * `sortByAsc`: should the results be sorted in ascending order.
 * `returnInfo`: sets the properties of various types of data that is returned (events, concepts, categories, ...). See [details](ReturnInfo-class).
-* `eventBatchSize`: the parameter determines in how large batches will the events be downloaded.
 * `maxItems`: max number of events to return by the iterator. Use default (-1) to simply return all the events.
 * `keywords`: find events where articles mention the specified keywords. A single keyword/phrase can be provided as a string, multiple keywords/phrases can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided keywords/phrases should be mentioned, or `QueryItems.OR()` if *any* of the keywords/phrases should be mentioned.
 * `conceptUri`: find events where the concept with the specified concept URI is important. A single concept uri can be provided as a string, multiple concept uris can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided concepts should be mentioned, or `QueryItems.OR()` if *any* of the concepts should be mentioned. To obtain a concept URI based on a (partial) concept label use `EventRegistry.getConceptUri()`.
@@ -73,8 +73,9 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `sourceUri`: find events that contain one or more articles that have been written by a news source `sourceUri`. If multiple sources should be considered use `QueryItems.OR()` if *any* of the sources should report about the event, or `QueryItems.AND()` if *all* of them need to report about that event. Source URI for a given (partial) news source name can be obtained using `EventRegistry.getNewsSourceUri()`.
 * `sourceLocationUri`: find events that were reported by news sources located in the given geographic location. If multiple source locations are provided, then put them into a list inside `QueryItems.OR()`. Location URI can either be a city or a country. Location URI for a given (partial) name can be obtained using `EventRegistry.getLocationUri()`.
 * `sourceGroupUri`: find events that were reported by news sources that are assigned to the predefined source group(s). If multiple source groups are provided, then put them into a list inside `QueryItems.OR()`. Source group URI for a given name can be obtained using `EventRegistry.getSourceGroupUri()`.
+* `authorUri`: find events that contain authors, which were written by a specific author. If multiple sources should be considered use `QueryItems.OR()` if *any* of the authors should report about the event, or `QueryItems.AND()` if *all* of them need to report about that event. To obtain the author URI based on a (partial) author name and potentially source domain name use `EventRegistry.getAuthorUri()`.
 * `locationUri`: find events that occured at a particular location. Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
-* `lang`: find events for which we found articles in the specified language. If more than one language is specified, resulting events has to be reported in *any* of the languages.
+* `lang`: find events for which we found articles in the specified language. If more than one language is specified, resulting events has to be reported in *any* of the languages. See [supported languages](Supported-languages) for the list of language codes to use.
 * `dateStart`: find events that occured on or after `dateStart`. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
 * `dateEnd`: find events that occured before or on `dateEnd`. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
 * `minArticlesInEvent`: find events that have been reported in at least `minArticlesInEvent` articles (regardless of language).
@@ -87,11 +88,11 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `ignoreSourceUri`: ignore events that have have articles which have been reported by the specified list of news sources. Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceLocationUri`: ignore events that have have articles which have been reported by news sources located at the specified geographic location(s). Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceGroupUri`: ignore events that have have articles which have been reported by the news sources assigned to the specified source groups. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLang`: ignore events that are reported in any of the provided languages. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreAuthorUri`: ignore events that contain articles that were reported by the specified author(s). Specify value as string or list in `QueryItems.OR()`.
+* `ignoreLang`: ignore events that are reported in any of the provided languages. Specify value as string or list in `QueryItems.OR()`. See [supported languages](Supported-languages) for the list of language codes to use.
 * `ignoreLocationUri`: ignore events that occured in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
 * `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
 * `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
-* `requestedResult`: the information that should be returned as the result of the query. If `None` then by default we set `RequestEventsInfo()`.
 
 When two or more parameters are specified in the constructor, the results will be computed in a way so that all conditions will be met. For example, if you specify QueryEventsIter(`keywords = "Barack Obama", conceptUri = "http://en.wikipedia.org/wiki/White_House")` then the resulting events will contain articles that mention phrase `Barack Obama` **and** have `White House` as an important concept.
 
@@ -111,9 +112,90 @@ execQuery(callback, doneCallback);
 
 ## QueryEvents
 
+**Constructor**
+
+```typescript
+import {EventRegistry, QueryEventsIter} from "eventregistry";
+const er = new EventRegistry({apiKey: "YOUR_API_KEY"});
+er.getConceptUri("Obama").then((conceptUri) => {
+    const q = new QueryEventsIter(er, { conceptUri: conceptUri, sortBy: "date"});
+    q.execQuery((event) => {
+        console.info(event);
+    });
+});
+```
+
+**Constructor**
+
+`QueryEventsIter` is a derived class from `QueryEvents`. It's constructor can accept the following arguments:
+
+```typescript
+new QueryEvents({
+        returnInfo = new ReturnInfo(),
+        keywords = undefined,
+        conceptUri = undefined,
+        categoryUri = undefined,
+        sourceUri = undefined,
+        sourceLocationUri = undefined,
+        sourceGroupUri = undefined,
+        authorUri = undefined,
+        locationUri = undefined,
+        lang = undefined,
+        dateStart = undefined,
+        dateEnd = undefined,
+        minArticlesInEvent = undefined,
+        maxArticlesInEvent = undefined,
+        dateMentionStart = undefined,
+        dateMentionEnd = undefined,
+        ignoreKeywords = undefined,
+        ignoreConceptUri = undefined,
+        ignoreCategoryUri = undefined,
+        ignoreSourceUri = undefined,
+        ignoreSourceLocationUri = undefined,
+        ignoreSourceGroupUri = undefined,
+        ignoreAuthorUri = undefined,
+        ignoreLocationUri = undefined,
+        ignoreLang = undefined,
+        keywordsLoc = "body"
+        ignoreKeywordsLoc = "body",
+        requestedResult = new RequestEventsInfo(),
+})
+```
+
+The parameters for which you don't specify a value will be ignored. In order for the query to be valid (=it can be executed by Event Registry), it has to have at least one positive condition (conditions that start with `ignore*` do not count as positive conditions). The meaning of the arguments is as follows:
+
+* `returnInfo`: sets the properties of various types of data that is returned (events, concepts, categories, ...). See [details](ReturnInfo-class).
+* `keywords`: find events where articles mention the specified keywords. A single keyword/phrase can be provided as a string, multiple keywords/phrases can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided keywords/phrases should be mentioned, or `QueryItems.OR()` if *any* of the keywords/phrases should be mentioned.
+* `conceptUri`: find events where the concept with the specified concept URI is important. A single concept uri can be provided as a string, multiple concept uris can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided concepts should be mentioned, or `QueryItems.OR()` if *any* of the concepts should be mentioned. To obtain a concept URI based on a (partial) concept label use `EventRegistry.getConceptUri()`.
+* `categoryUri`: find events that are assigned into a particular category. A single category URI can be provided as a string, multiple category URIs can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided categories should be mentioned, or `QueryItems.OR()` if *any* of the categories should be mentioned. A category URI can be obtained based on a (partial) category name using `EventRegistry.getCategoryUri()`.
+* `sourceUri`: find events that contain one or more articles that have been written by a news source `sourceUri`. If multiple sources should be considered use `QueryItems.OR()` if *any* of the sources should report about the event, or `QueryItems.AND()` if *all* of them need to report about that event. Source URI for a given (partial) news source name can be obtained using `EventRegistry.getNewsSourceUri()`.
+* `sourceLocationUri`: find events that were reported by news sources located in the given geographic location. If multiple source locations are provided, then put them into a list inside `QueryItems.OR()`. Location URI can either be a city or a country. Location URI for a given (partial) name can be obtained using `EventRegistry.getLocationUri()`.
+* `sourceGroupUri`: find events that were reported by news sources that are assigned to the predefined source group(s). If multiple source groups are provided, then put them into a list inside `QueryItems.OR()`. Source group URI for a given name can be obtained using `EventRegistry.getSourceGroupUri()`.
+* `authorUri`: find events that contain authors, which were written by a specific author. If multiple sources should be considered use `QueryItems.OR()` if *any* of the authors should report about the event, or `QueryItems.AND()` if *all* of them need to report about that event. To obtain the author URI based on a (partial) author name and potentially source domain name use `EventRegistry.getAuthorUri()`.
+* `locationUri`: find events that occured at a particular location. Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
+* `lang`: find events for which we found articles in the specified language. If more than one language is specified, resulting events has to be reported in *any* of the languages. See [supported languages](Supported-languages) for the list of language codes to use.
+* `dateStart`: find events that occured on or after `dateStart`. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
+* `dateEnd`: find events that occured before or on `dateEnd`. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
+* `minArticlesInEvent`: find events that have been reported in at least `minArticlesInEvent` articles (regardless of language).
+* `maxArticlesInEvent`: find events that have not been reported in more than `maxArticlesInEvent` articles (regardless of language).
+* `dateMentionStart`: find events where articles explicitly mention a date that is equal or greater than `dateMentionStart`.
+* `dateMentionEnd`: find events where articles explicitly mention a date that is lower or equal to `dateMentionEnd`.
+* `ignoreKeywords`: ignore events where articles about the event mention the provided keywords. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
+* `ignoreConceptUri`: ignore events that are about all provided concepts. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
+* `ignoreCategoryUri`: ignore events that are about the provided set of categories. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
+* `ignoreSourceUri`: ignore events that have have articles which have been reported by the specified list of news sources. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreSourceLocationUri`: ignore events that have have articles which have been reported by news sources located at the specified geographic location(s). Specify value as string or list in `QueryItems.OR()`.
+* `ignoreSourceGroupUri`: ignore events that have have articles which have been reported by the news sources assigned to the specified source groups. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreAuthorUri`: ignore events that contain articles that were reported by the specified author(s). Specify value as string or list in `QueryItems.OR()`.
+* `ignoreLang`: ignore events that are reported in any of the provided languages. Specify value as string or list in `QueryItems.OR()`. See [supported languages](Supported-languages) for the list of language codes to use.
+* `ignoreLocationUri`: ignore events that occured in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
+* `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
+* `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
+* `requestedResult`: the information that should be returned as the result of the query.
+
 **Example of usage**
 
-Before describing the `QueryEvents()` class and the event details that can be requested, let's look at an example of how it can be used:
+Let's look at an example of how it can be used:
 
 ```typescript
 import {EventRegistry, QueryEvents} from "eventregistry";
@@ -131,10 +213,6 @@ Promise.all([er.getConceptUri("Obama"), er.getNewsSourceUri("bbc")]).then(([conc
     return er.execQuery(q); // execute the query and return the promise
 })
 ```
-
-**Constructor**
-
-`QueryEvents` constructor accepts the same arguments as [`QueryEventsIter`](#queryeventsiter)
 
 **Creating `QueryEvents` using static methods**
 
