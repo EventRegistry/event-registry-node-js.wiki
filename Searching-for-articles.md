@@ -31,6 +31,7 @@ new QueryArticlesIter(er, {
         sortByAsc = false,
         returnInfo = new ReturnInfo(),
         maxItems = -1
+        keywords = undefined,
         conceptUri = undefined,
         categoryUri = undefined,
         sourceUri = undefined,
@@ -122,6 +123,7 @@ execQuery(callback, doneCallback);
 **Constructor** 
 ```typescript
 new QueryArticles({
+        keywords = undefined,
         conceptUri = undefined,
         categoryUri = undefined,
         sourceUri = undefined,
