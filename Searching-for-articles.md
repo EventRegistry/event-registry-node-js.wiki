@@ -30,30 +30,36 @@ new QueryArticlesIter(er, {
         sortBy = "rel",
         sortByAsc = false,
         returnInfo = new ReturnInfo(),
-        articleBatchSize = 100,
         maxItems = -1
-        keywords = undefined,
         conceptUri = undefined,
         categoryUri = undefined,
         sourceUri = undefined,
         sourceLocationUri = undefined,
         sourceGroupUri = undefined,
+        authorUri = undefined,
         locationUri = undefined,
         lang = undefined,
         dateStart = undefined,
         dateEnd = undefined,
         dateMentionStart = undefined,
         dateMentionEnd = undefined,
+        keywordsLoc = "body",
         ignoreKeywords = undefined,
         ignoreConceptUri = undefined,
         ignoreCategoryUri = undefined,
         ignoreSourceUri = undefined,
         ignoreSourceLocationUri = undefined,
         ignoreSourceGroupUri = undefined,
+        ignoreAuthorUri = undefined,
         ignoreLocationUri = undefined,
         ignoreLang = undefined,
-        keywordsLoc = "body"
         ignoreKeywordsLoc = "body",
+        isDuplicateFilter = "keepAll",
+        hasDuplicateFilter = "keepAll",
+        eventFilter = "keepAll",
+        startSourceRankPercentile = 0,
+        endSourceRankPercentile = 100,
+        dataType = "news"
 } = {});
 ```
 
@@ -63,32 +69,44 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `sortBy`: sets the order in which the resulting articles are sorted, before returning. Options: `id` (internal id), `date` (publishing date), `cosSim` (closeness to the centroid of the associated event), `rel` (relevance to the query), `sourceImportance` (manually curated score of source importance - high value, high importance), `sourceImportanceRank` (reverse of `sourceImportance`), `sourceAlexaGlobalRank` (global rank of the news source), `sourceAlexaCountryRank` (country rank of the news source), `socialScore` (total shares on social media), `facebookShares` (shares on Facebook only).
 * `sortByAsc`: should the results be sorted in ascending order
 * `returnInfo`: sets the properties of various types of data that is returned (events, concepts, categories, ...). See [details](ReturnInfo-class).
-* `articleBatchSize`:  the parameter determines in how large batches will the articles be downloaded.
-* `maxItems`: max number of events to return by the iterator. Use default (-1) to simply return all the events.
 * `keywords`: find articles that mention the specified keywords. A single keyword/phrase can be provided as a string, multiple keywords/phrases can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided keywords/phrases should be mentioned, or `QueryItems.OR()` if *any* of the keywords/phrases should be mentioned.
 * `conceptUri`: find articles where the concept with concept URI is mentioned. A single concept uri can be provided as a string, multiple concept uris can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided concepts should be mentioned, or `QueryItems.OR()` if *any* of the concepts should be mentioned. To obtain a concept URI based on a (partial) concept label use `EventRegistry.getConceptUri()`.
 * `categoryUri`: find articles that are assigned into a particular category. A single category URI can be provided as a string, multiple category URIs can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided categories should be mentioned, or `QueryItems.OR()` if *any* of the categories should be mentioned. A category URI can be obtained based on a (partial) category name using `EventRegistry.getCategoryUri()`.
 * `sourceUri`: find articles that were written by a news source sourceUri. If multiple sources should be considered use `QueryItems.OR()` to provide the list of sources. Source URI for a given (partial) news source name can be obtained using `EventRegistry.getNewsSourceUri()`.
 * `sourceLocationUri`: find articles that were written by news sources located in the given geographic location. If multiple source locations are provided, then put them into a list inside `QueryItems.OR()`. Location URI can either be a city or a country. Location URI for a given (partial) name can be obtained using `EventRegistry.getLocationUri()`.
 * `sourceGroupUri`: find events that were written by news sources that are assigned to the specified source group(s). If multiple source groups are provided, then put them into a list inside `QueryItems.OR()`. Source group URI for a given name can be obtained using `EventRegistry.getSourceGroupUri()`.
-* `locationUri`: find articles that describe an event that occurred at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
-* `lang`: find articles that are written in the specified language.  If more than one language is specified, resulting articles has to be written in *any* of the languages.
+* `authorUri`: find articles that were written by a specific author. If multiple authors should be considered use `QueryItems.AND()` if provided authors should be joint authors of the same articles, or `QueryItems.OR()` if you want to find articles that were written by *any* of the provided authors. To obtain the author URI based on a (partial) author name and potentially source domain name use `EventRegistry.getAuthorUri()`.
+* `locationUri`: find articles that describe an event that occured at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
+* `lang`: find articles that are written in the specified language. If more than one language is specified, resulting articles has to be written in *any* of the languages. Specify value as string or list in `QueryItems.OR()`. See [supported languages](Supported-languages) for the list of language codes to use.
 * `dateStart`: find articles that were written on or after dateStart. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
-* `dateEnd`: find articles that occurred before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
+* `dateEnd`: find articles that occured before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
 * `dateMentionStart`: find articles that explicitly mention a date that is equal or greater than `dateMentionStart`.
 * `dateMentionEnd`: find articles that explicitly mention a date that is lower or equal to `dateMentionEnd`.
+* `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
 * `ignoreKeywords`: ignore articles that mention the provided keywords. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreConceptUri`: ignore articles that mention the provided concepts. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreCategoryUri`: ignore articles that are about the provided set of categories. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreSourceUri`: ignore articles which have been written by the specified list of news sources. Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceLocationUri`: ignore articles which have been written by news sources located at the specified geographic location(s). Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceGroupUri`: ignore articles which have been written by the news sources assigned to the specified source groups. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLocationUri`: ignore articles that occurred in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLang`: ignore articles that are written in *any* of the provided languages
-* `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
+* `ignoreAuthorUri`: ignore articles that were written by one or more provided authors. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
+* `ignoreLocationUri`: ignore articles that occured in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreLang`: ignore articles that are written in *any* of the provided languages. See [supported languages](Supported-languages) for the list of language codes to use.
 * `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
-* `requestedResult`: the information that should be returned as the result of the query. If `None` then by default we set `RequestEventsInfo()`.
-
+* `isDuplicateFilter`: some articles can be duplicates of other articles. What should be done with them. Possible values are:
+    "skipDuplicates" (skip the resulting articles that are duplicates of other articles);
+    "keepOnlyDuplicates" (return only the duplicate articles);
+    "keepAll" (no filtering, default).
+* `hasDuplicateFilter`: some articles are later copied by others. What should be done with such articles. Possible values are:
+    "skipHasDuplicates" (skip the resulting articles that have been later copied by others);
+    "keepOnlyHasDuplicates" (return only the articles that have been later copied by others);
+    "keepAll" (no filtering, default).
+* `eventFilter`: some articles describe a known event and some don't. This filter allows you to filter the resulting articles based on this criteria. Possible values are:
+    "skipArticlesWithoutEvent" (skip articles that are not describing any known event in ER);
+    "keepOnlyArticlesWithoutEvent" (return only the articles that are not describing any known event in ER). "keepAll" (no filtering, default).
+* `startSourceRankPercentile` and `endSourceRankPercentile`: The parameters can be used to filter the returned articles to include only those that are from news sources that are of a certain ranking. Sources are ranked according to the [global Alexa site ranking](https://www.alexa.com/siteinfo). By setting `startSourceRankPercentile` to 0 and `endSourceRankPercentile` to 20 would, for example, return only articles from top ranked news sources that would amount to about *approximately 20%* of all matching content. Note: 20 percentiles do not represent 20% of all top sources. The value is used to identify the subset of news sources that generate approximately 20% of our collected news content.
+* `dataType`: what data types should we search? "news" (news content, default), "pr" (press releases), or "blog".
+    If you want to use multiple data types, put them in an array (e.g. ["news", "pr"]).
 When two or more parameters are specified in the constructor, the results will be computed in a way so that all conditions will be met. For example, if you specify QueryArticlesIter({`keywords = "Barack Obama", conceptUri = "http://en.wikipedia.org/wiki/White_House"})` then the resulting articles will mention phrase `Barack Obama` **and** will be annotated with concept `White House`.
 
 **Methods**
@@ -104,65 +122,80 @@ execQuery(callback, doneCallback);
 **Constructor** 
 ```typescript
 new QueryArticles({
-        returnInfo = new ReturnInfo(),
-        keywords = undefined,
         conceptUri = undefined,
         categoryUri = undefined,
         sourceUri = undefined,
         sourceLocationUri = undefined,
         sourceGroupUri = undefined,
+        authorUri = undefined,
         locationUri = undefined,
         lang = undefined,
         dateStart = undefined,
         dateEnd = undefined,
         dateMentionStart = undefined,
         dateMentionEnd = undefined,
+        keywordsLoc = "body",
         ignoreKeywords = undefined,
         ignoreConceptUri = undefined,
         ignoreCategoryUri = undefined,
         ignoreSourceUri = undefined,
         ignoreSourceLocationUri = undefined,
         ignoreSourceGroupUri = undefined,
+        ignoreAuthorUri = undefined,
         ignoreLocationUri = undefined,
         ignoreLang = undefined,
-        keywordsLoc = "body"
         ignoreKeywordsLoc = "body",
+        isDuplicateFilter = "keepAll",
+        hasDuplicateFilter = "keepAll",
+        eventFilter = "keepAll",
+        startSourceRankPercentile = 0,
+        endSourceRankPercentile = 100,
+        dataType = "news"
         requestedResult = new RequestArticlesInfo(),
 } = {});
 ```
 
 The parameters for which you don't specify a value will be ignored. In order for the query to be valid (=it can be executed by Event Registry), it has to have at least one positive condition (conditions that start with `ignore*` do not count as positive conditions). The meaning of the arguments is the following
 
-* `er`: instance of the `EventRegistry` class
-* `sortBy`: sets the order in which the resulting articles are sorted, before returning. Options: `id` (internal id), `date` (publishing date), `cosSim` (closeness to the centroid of the associated event), `rel` (relevance to the query), `sourceImportance` (manually curated score of source importance - high value, high importance), `sourceImportanceRank` (reverse of `sourceImportance`), `sourceAlexaGlobalRank` (global rank of the news source), `sourceAlexaCountryRank` (country rank of the news source), `socialScore` (total shares on social media), `facebookShares` (shares on Facebook only).
-* `sortByAsc`: should the results be sorted in ascending order
-* `returnInfo`: sets the properties of various types of data that is returned (events, concepts, categories, ...). See [details](ReturnInfo-class).
-* `articleBatchSize`:  the parameter determines in how large batches will the articles be downloaded.
-* `maxItems`: max number of events to return by the iterator. Use default (-1) to simply return all the events.
 * `keywords`: find articles that mention the specified keywords. A single keyword/phrase can be provided as a string, multiple keywords/phrases can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided keywords/phrases should be mentioned, or `QueryItems.OR()` if *any* of the keywords/phrases should be mentioned.
 * `conceptUri`: find articles where the concept with concept URI is mentioned. A single concept uri can be provided as a string, multiple concept uris can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided concepts should be mentioned, or `QueryItems.OR()` if *any* of the concepts should be mentioned. To obtain a concept URI based on a (partial) concept label use `EventRegistry.getConceptUri()`.
 * `categoryUri`: find articles that are assigned into a particular category. A single category URI can be provided as a string, multiple category URIs can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided categories should be mentioned, or `QueryItems.OR()` if *any* of the categories should be mentioned. A category URI can be obtained based on a (partial) category name using `EventRegistry.getCategoryUri()`.
 * `sourceUri`: find articles that were written by a news source sourceUri. If multiple sources should be considered use `QueryItems.OR()` to provide the list of sources. Source URI for a given (partial) news source name can be obtained using `EventRegistry.getNewsSourceUri()`.
 * `sourceLocationUri`: find articles that were written by news sources located in the given geographic location. If multiple source locations are provided, then put them into a list inside `QueryItems.OR()`. Location URI can either be a city or a country. Location URI for a given (partial) name can be obtained using `EventRegistry.getLocationUri()`.
 * `sourceGroupUri`: find events that were written by news sources that are assigned to the specified source group(s). If multiple source groups are provided, then put them into a list inside `QueryItems.OR()`. Source group URI for a given name can be obtained using `EventRegistry.getSourceGroupUri()`.
-* `locationUri`: find articles that describe an event that occurred at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
-* `lang`: find articles that are written in the specified language.  If more than one language is specified, resulting articles has to be written in *any* of the languages.
+* `authorUri`: find articles that were written by a specific author. If multiple authors should be considered use `QueryItems.AND()` if provided authors should be joint authors of the same articles, or `QueryItems.OR()` if you want to find articles that were written by *any* of the provided authors. To obtain the author URI based on a (partial) author name and potentially source domain name use `EventRegistry.getAuthorUri()`.
+* `locationUri`: find articles that describe an event that occured at a particular location. An article will be associated with that location, if it's mentioned in the [dateline](https://www.wikiwand.com/en/Dateline). Location URI can either be a city or a country. If multiple locations are provided, resulting events have to match *any* of the locations. Location URI for a given name can be obtained using `EventRegistry.getLocationUri()`.
+* `lang`: find articles that are written in the specified language. If more than one language is specified, resulting articles has to be written in *any* of the languages. Specify value as string or list in `QueryItems.OR()`. See [supported languages](Supported-languages) for the list of language codes to use.
 * `dateStart`: find articles that were written on or after dateStart. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
-* `dateEnd`: find articles that occurred before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
+* `dateEnd`: find articles that occured before or on dateEnd. Date should be provided in YYYY-MM-DD format, `datetime.time` or `datetime.datetime`.
 * `dateMentionStart`: find articles that explicitly mention a date that is equal or greater than `dateMentionStart`.
 * `dateMentionEnd`: find articles that explicitly mention a date that is lower or equal to `dateMentionEnd`.
+* `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
 * `ignoreKeywords`: ignore articles that mention the provided keywords. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreConceptUri`: ignore articles that mention the provided concepts. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreCategoryUri`: ignore articles that are about the provided set of categories. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
 * `ignoreSourceUri`: ignore articles which have been written by the specified list of news sources. Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceLocationUri`: ignore articles which have been written by news sources located at the specified geographic location(s). Specify value as string or list in `QueryItems.OR()`.
 * `ignoreSourceGroupUri`: ignore articles which have been written by the news sources assigned to the specified source groups. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLocationUri`: ignore articles that occurred in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
-* `ignoreLang`: ignore articles that are written in *any* of the provided languages
-* `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
+* `ignoreAuthorUri`: ignore articles that were written by one or more provided authors. Specify value as string or list in `QueryItems.OR()` or `QueryItems.AND()`.
+* `ignoreLocationUri`: ignore articles that occured in any of the provided locations. A location can be a city or a place. Specify value as string or list in `QueryItems.OR()`.
+* `ignoreLang`: ignore articles that are written in *any* of the provided languages. See [supported languages](Supported-languages) for the list of language codes to use.
 * `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
+* `isDuplicateFilter`: some articles can be duplicates of other articles. What should be done with them. Possible values are:
+    "skipDuplicates" (skip the resulting articles that are duplicates of other articles);
+    "keepOnlyDuplicates" (return only the duplicate articles);
+    "keepAll" (no filtering, default).
+* `hasDuplicateFilter`: some articles are later copied by others. What should be done with such articles. Possible values are:
+    "skipHasDuplicates" (skip the resulting articles that have been later copied by others);
+    "keepOnlyHasDuplicates" (return only the articles that have been later copied by others);
+    "keepAll" (no filtering, default).
+* `eventFilter`: some articles describe a known event and some don't. This filter allows you to filter the resulting articles based on this criteria. Possible values are:
+    "skipArticlesWithoutEvent" (skip articles that are not describing any known event in ER);
+    "keepOnlyArticlesWithoutEvent" (return only the articles that are not describing any known event in ER). "keepAll" (no filtering, default).
+* `startSourceRankPercentile` and `endSourceRankPercentile`: The parameters can be used to filter the returned articles to include only those that are from news sources that are of a certain ranking. Sources are ranked according to the [global Alexa site ranking](https://www.alexa.com/siteinfo). By setting `startSourceRankPercentile` to 0 and `endSourceRankPercentile` to 20 would, for example, return only articles from top ranked news sources that would amount to about *approximately 20%* of all matching content. Note: 20 percentiles do not represent 20% of all top sources. The value is used to identify the subset of news sources that generate approximately 20% of our collected news content.
+* `dataType`: what data types should we search? "news" (news content, default), "pr" (press releases), or "blog".
+    If you want to use multiple data types, put them in an array (e.g. ["news", "pr"]).
 * `requestedResult`: the information that should be returned as the result of the query. If `None` then by default we set `RequestEventsInfo()`.
-
 **Example of usage**
 
 Let's look at an example of it's usage:
