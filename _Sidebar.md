@@ -7,6 +7,7 @@
 [`ReturnInfo` class](ReturnInfo-class)  
 [Data models for returned information](Data-models)  
 [Finding concepts for keywords](Finding-concepts-for-keywords)  
+[Filtering content by news sources](Source-filtering)  
 
 **Text analytics**  
 [Semantic annotation, categorization, sentiment](Text-analytics)
@@ -20,6 +21,7 @@
 [Get article information](Get-article-information)
 
 **Other**  
+[Supported languages](Supported-languages)  
 [Feed of new articles/events](Feed-of-new-articles-events)  
 [Social media shares](Social-shares)  
 [Daily trends](Trends)  
