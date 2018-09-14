@@ -30,6 +30,7 @@ new QueryArticlesIter(er, {
         sortBy = "rel",
         sortByAsc = false,
         returnInfo = new ReturnInfo(),
+        articleBatchSize = 100,
         maxItems = -1
         keywords = undefined,
         conceptUri = undefined,
@@ -62,6 +63,7 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `sortBy`: sets the order in which the resulting articles are sorted, before returning. Options: `id` (internal id), `date` (publishing date), `cosSim` (closeness to the centroid of the associated event), `rel` (relevance to the query), `sourceImportance` (manually curated score of source importance - high value, high importance), `sourceImportanceRank` (reverse of `sourceImportance`), `sourceAlexaGlobalRank` (global rank of the news source), `sourceAlexaCountryRank` (country rank of the news source), `socialScore` (total shares on social media), `facebookShares` (shares on Facebook only).
 * `sortByAsc`: should the results be sorted in ascending order
 * `returnInfo`: sets the properties of various types of data that is returned (events, concepts, categories, ...). See [details](ReturnInfo-class).
+* `articleBatchSize`:  the parameter determines in how large batches will the articles be downloaded.
 * `maxItems`: max number of events to return by the iterator. Use default (-1) to simply return all the events.
 * `keywords`: find articles that mention the specified keywords. A single keyword/phrase can be provided as a string, multiple keywords/phrases can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided keywords/phrases should be mentioned, or `QueryItems.OR()` if *any* of the keywords/phrases should be mentioned.
 * `conceptUri`: find articles where the concept with concept URI is mentioned. A single concept uri can be provided as a string, multiple concept uris can be provided as a list of strings. Use `QueryItems.AND()` if *all* provided concepts should be mentioned, or `QueryItems.OR()` if *any* of the concepts should be mentioned. To obtain a concept URI based on a (partial) concept label use `EventRegistry.getConceptUri()`.
@@ -85,6 +87,7 @@ The parameters for which you don't specify a value will be ignored. In order for
 * `ignoreLang`: ignore articles that are written in *any* of the provided languages
 * `keywordsLoc`: where should we look when searching using the keywords provided by `keywords` parameter. "body" (default), "title", or "body,title"
 * `ignoreKeywordsLoc`: where should we look when data should be used when searching using the keywords provided by `ignoreKeywords` parameter. "body" (default), "title", or "body,title"
+* `requestedResult`: the information that should be returned as the result of the query. If `None` then by default we set `RequestEventsInfo()`.
 
 When two or more parameters are specified in the constructor, the results will be computed in a way so that all conditions will be met. For example, if you specify QueryArticlesIter({`keywords = "Barack Obama", conceptUri = "http://en.wikipedia.org/wiki/White_House"})` then the resulting articles will mention phrase `Barack Obama` **and** will be annotated with concept `White House`.
 
@@ -182,10 +185,6 @@ er.getConceptUri("Apple")).then((appleUri) => {
 ```
 
 The returned information about articles follows the [Article data model](Data-models#article-data-model).
-
-**Constructor**
-
-`QueryArticles` constructor accepts the same arguments as [`QueryArticlesIter`](#queryarticlesiter)
 
 **Creating `QueryArticles` using static methods**
 
