@@ -119,6 +119,20 @@ The class QueryArticlesIter has one main method called execQuery(). Which has th
 execQuery(callback, doneCallback);
 ```
 
+First argument is a callback function which repeats itself when it reaches a new page or when `maxItems` is reached, by default it's set to -1 so all articles are fetched. So when package acquires new set of articles in the background the function is called again with new data. Then inside this function you can either analyze the data or iterate through it. ****To clarify there is no need to call `execQuery` function multiple times.****
+
+Class also has implemented Async Iterator so alternatively you can use the class in the following way:
+
+```typescript
+(async () => {
+    const er = new EventRegistry();
+    const articles = new QueryArticlesIter(er, {/** Apply any conditions based on the aforementioned documentation */});
+    for await (const article of articles) {
+        console.info(article);
+    }
+})();
+```
+
 ## QueryArticles
 
 **Constructor** 
