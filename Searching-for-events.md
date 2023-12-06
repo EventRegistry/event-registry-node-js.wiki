@@ -110,7 +110,7 @@ The class `QueryEventsIter` has one main method called `execQuery()`. Which has 
 execQuery(callback, doneCallback);
 ```
 
-First argument is a callback function which repeats itself when it reaches a new page or when `maxItems` is reached, by default it's set to -1 so all events are fetched. So when package acquires new set of events in the background the function is called again with new data. Then inside this function you can either analyze the data or iterate through it. To clarify there is no need to call `execQuery` function multiple times.
+First argument is a callback function which repeats itself when it reaches a new page or when `maxItems` is reached, by default it's set to -1 so all events are fetched. So when package acquires new set of events in the background the function is called again with new data. Then inside this function you can either analyze the data or iterate through it. ****To clarify there is no need to call `execQuery` function multiple times.****
 
 Class also has implemented Async Iterator so alternatively you can use the class in the following way:
 
